@@ -6,7 +6,10 @@ const { Server } = require("socket.io");
 require("dotenv").config();
 
 const db = require("./database/db");
+
+//ROUTE IMPORTS
 const orderRoutes = require("./routes/orderRoutes");
+const authorisationRoutes = require("./routes/authorisationRoutes");
 
 const app = express();
 const server = http.createServer(app);
@@ -30,7 +33,9 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// ROUTE MOUNTING
 app.use("/api/orders", orderRoutes);
+app.use("/api/authorisations", authorisationRoutes);
 
 app.get("/api/dashboard/stats", (req, res) => {
   try {
@@ -63,6 +68,24 @@ app.get("/api/dashboard/stats", (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+app.get("/api/clients", (req, res) => {
+  try {
+    const clients = db.prepare(`
+      SELECT client_id, name, status
+      FROM clients
+      ORDER BY name ASC
+    `).all();
+
+    res.json(clients);
+  } catch (error) {
+    console.error("Client fetch error:", error);
+    res.status(500).json({
+      message: "Failed to fetch clients",
+      error: error.message
+    });
   }
 });
 

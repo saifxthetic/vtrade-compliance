@@ -6,6 +6,7 @@ import Topbar from "./components/Topbar";
 import Overview from "./pages/Overview";
 import Orders from "./pages/Orders";
 import Dealers from "./pages/Dealers";
+import Authorisations from "./pages/Authorisations";
 
 import "./App.css";
 
@@ -22,6 +23,9 @@ export default function App() {
 
       case "Dealer Management":
         return <Dealers />;
+
+        case "Authorisations":
+  return <Authorisations />;
 
       default:
         return (
