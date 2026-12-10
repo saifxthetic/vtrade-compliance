@@ -5,6 +5,7 @@ import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import Overview from "./pages/Overview";
 import Orders from "./pages/Orders";
+import Dealers from "./pages/Dealers";
 
 import "./App.css";
 
@@ -18,6 +19,9 @@ export default function App() {
 
       case "Order Monitoring":
         return <Orders />;
+
+      case "Dealer Management":
+        return <Dealers />;
 
       default:
         return (

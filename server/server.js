@@ -69,19 +69,32 @@ app.get("/api/dashboard/stats", (req, res) => {
 app.get("/api/dealers", (req, res) => {
   try {
     const dealers = db.prepare(`
-      SELECT d.*,
-      COUNT(a.id) AS authorisation_count
+      SELECT
+        d.dealer_id,
+        d.name,
+        d.phone,
+        d.status,
+        COUNT(DISTINCT a.id) AS authorisation_count
       FROM dealers d
-      LEFT JOIN authorisations a ON a.dealer_id = d.id
-      GROUP BY d.id
+      LEFT JOIN authorisations a
+        ON a.dealer_id = d.dealer_id
+      GROUP BY
+        d.dealer_id,
+        d.name,
+        d.phone,
+        d.status
+      ORDER BY d.name ASC
     `).all();
 
     res.json(dealers);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Dealer fetch error:", error);
+    res.status(500).json({
+      message: "Failed to fetch dealers",
+      error: error.message
+    });
   }
 });
-
 io.on("connection", (socket) => {
   console.log("Dashboard connected:", socket.id);
 });
