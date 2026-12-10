@@ -1,0 +1,93 @@
+
+const express = require("express");
+const cors = require("cors");
+const http = require("http");
+const { Server } = require("socket.io");
+require("dotenv").config();
+
+const db = require("./database/db");
+const orderRoutes = require("./routes/orderRoutes");
+
+const app = express();
+const server = http.createServer(app);
+
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST"]
+  }
+});
+
+app.set("io", io);
+
+app.use(cors());
+app.use(express.json());
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "V Trade Compliance API is running"
+  });
+});
+
+app.use("/api/orders", orderRoutes);
+
+app.get("/api/dashboard/stats", (req, res) => {
+  try {
+    const total = db.prepare(
+      "SELECT COUNT(*) AS count FROM orders"
+    ).get().count;
+
+    const compliant = db.prepare(
+      "SELECT COUNT(*) AS count FROM compliance_records WHERE result = 'COMPLIANT'"
+    ).get().count;
+
+    const nonCompliant = db.prepare(
+      "SELECT COUNT(*) AS count FROM compliance_records WHERE result = 'NON_COMPLIANT'"
+    ).get().count;
+
+    const notApplicable = db.prepare(
+      "SELECT COUNT(*) AS count FROM compliance_records WHERE result = 'NOT_APPLICABLE'"
+    ).get().count;
+
+    const activeDealers = db.prepare(
+      "SELECT COUNT(*) AS count FROM dealers WHERE status = 'ACTIVE'"
+    ).get().count;
+
+    res.json({
+      total,
+      compliant,
+      nonCompliant,
+      notApplicable,
+      activeDealers
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get("/api/dealers", (req, res) => {
+  try {
+    const dealers = db.prepare(`
+      SELECT d.*,
+      COUNT(a.id) AS authorisation_count
+      FROM dealers d
+      LEFT JOIN authorisations a ON a.dealer_id = d.id
+      GROUP BY d.id
+    `).all();
+
+    res.json(dealers);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+io.on("connection", (socket) => {
+  console.log("Dashboard connected:", socket.id);
+});
+
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
+  console.log(`V Trade Compliance API running on port ${PORT}`);
+});
