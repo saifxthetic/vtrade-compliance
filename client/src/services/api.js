@@ -26,4 +26,19 @@ export const createAuthorisation = async (data) =>
 export const updateAuthorisation = async (id, data) =>
   (await api.patch(`/authorisations/${id}`, data)).data;
 
+export const deleteAuthorisation = async (id) =>
+  (await api.delete(`/authorisations/${id}`)).data;
+
+export const getReportSummary = async (params = {}) =>
+  (await api.get("/reports/summary", { params })).data;
+
+export const getDealerReports = async (params = {}) =>
+  (await api.get("/reports/dealers", { params })).data;
+
+export const getClientReports = async (params = {}) =>
+  (await api.get("/reports/clients", { params })).data;
+
+export const getViolationReports = async (params = {}) =>
+  (await api.get("/reports/violations", { params })).data;
+
 export default api;
