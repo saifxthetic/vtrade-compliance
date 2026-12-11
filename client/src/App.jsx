@@ -9,6 +9,7 @@ import Dealers from "./pages/Dealers";
 import Authorisations from "./pages/Authorisations";
 import Reports from "./pages/Reports";
 import AuditLogs from "./pages/AuditLogs";
+import Settings from "./pages/Settings";
 import "./App.css";
 
 export default function App() {
@@ -31,7 +32,9 @@ export default function App() {
   return <Reports />;
   case "Audit Logs":
   return <AuditLogs />;
-
+  case "Settings":
+  return <Settings />;
+ 
       default:
         return (
           <div className="coming-soon">

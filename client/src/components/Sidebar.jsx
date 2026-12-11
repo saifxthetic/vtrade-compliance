@@ -54,7 +54,12 @@ export default function Sidebar({ activePage, setActivePage }) {
       </nav>
 
       <div className="sidebar-bottom">
-        <button className="nav-item">
+        <button
+          className={`nav-item ${
+            activePage === "Settings" ? "active" : ""
+          }`}
+          onClick={() => setActivePage("Settings")}
+        >
           <Settings size={18} />
           <span>Settings</span>
         </button>

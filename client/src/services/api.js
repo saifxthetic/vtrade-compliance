@@ -47,4 +47,10 @@ export const getAuditLogs = async (params = {}) =>
 export const getAuditSummary = async () =>
   (await api.get("/audit-logs/summary")).data;
 
+export const getSettings = async () =>
+  (await api.get("/settings")).data;
+
+export const updateSettings = async (settings) =>
+  (await api.patch("/settings", settings)).data;
+
 export default api;
