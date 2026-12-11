@@ -11,6 +11,7 @@ const db = require("./database/db");
 const orderRoutes = require("./routes/orderRoutes");
 const authorisationRoutes = require("./routes/authorisationRoutes");
 const reportRoutes = require("./routes/reportRoutes");
+const auditRoutes = require("./routes/auditRoutes");
 
 const app = express();
 const server = http.createServer(app);
@@ -38,6 +39,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/orders", orderRoutes);
 app.use("/api/authorisations", authorisationRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/audit-logs", auditRoutes);
 app.get("/api/dashboard/stats", (req, res) => {
   try {
     const total = db.prepare(

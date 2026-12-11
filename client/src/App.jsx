@@ -8,6 +8,7 @@ import Orders from "./pages/Orders";
 import Dealers from "./pages/Dealers";
 import Authorisations from "./pages/Authorisations";
 import Reports from "./pages/Reports";
+import AuditLogs from "./pages/AuditLogs";
 import "./App.css";
 
 export default function App() {
@@ -28,6 +29,8 @@ export default function App() {
   return <Authorisations />;
   case "Compliance Reports":
   return <Reports />;
+  case "Audit Logs":
+  return <AuditLogs />;
 
       default:
         return (

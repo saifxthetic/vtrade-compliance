@@ -41,4 +41,10 @@ export const getClientReports = async (params = {}) =>
 export const getViolationReports = async (params = {}) =>
   (await api.get("/reports/violations", { params })).data;
 
+export const getAuditLogs = async (params = {}) =>
+  (await api.get("/audit-logs", { params })).data;
+
+export const getAuditSummary = async () =>
+  (await api.get("/audit-logs/summary")).data;
+
 export default api;
