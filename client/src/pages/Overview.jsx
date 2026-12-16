@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   ShieldCheck,
@@ -20,7 +20,11 @@ function StatusBadge({ status }) {
       ? "status-non-compliant"
       : "status-pending";
 
-  return <span className={`status-badge ${className}`}>{status || "PENDING"}</span>;
+  return (
+    <span className={`status-badge ${className}`}>
+      {status || "PENDING"}
+    </span>
+  );
 }
 
 export default function Overview() {
@@ -29,10 +33,8 @@ export default function Overview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadDashboard() {
+  const loadDashboard = useCallback(async () => {
     try {
-      setError("");
-
       const [statsData, ordersData] = await Promise.all([
         getDashboardStats(),
         getOrders(),
@@ -40,22 +42,31 @@ export default function Overview() {
 
       setStats(statsData);
       setOrders(Array.isArray(ordersData) ? ordersData : []);
+      setError("");
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to connect to the backend. Check that your server is running."
+          "Unable to connect to the backend. Check that your server is running."
       );
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadDashboard();
+    const initialLoad = setTimeout(() => {
+      loadDashboard();
+    }, 0);
 
-    const interval = setInterval(loadDashboard, 10000);
-    return () => clearInterval(interval);
-  }, []);
+    const interval = setInterval(() => {
+      loadDashboard();
+    }, 10000);
+
+    return () => {
+      clearTimeout(initialLoad);
+      clearInterval(interval);
+    };
+  }, [loadDashboard]);
 
   const cards = [
     {
@@ -99,13 +110,20 @@ export default function Overview() {
           </p>
         </div>
 
-        <button className="refresh-button" onClick={loadDashboard}>
+        <button
+          className="refresh-button"
+          onClick={loadDashboard}
+        >
           <RefreshCw size={16} />
           Refresh data
         </button>
       </div>
 
-      {error && <div className="error-banner">{error}</div>}
+      {error && (
+        <div className="error-banner">
+          {error}
+        </div>
+      )}
 
       <div className="stats-grid">
         {cards.map((card) => (
@@ -120,6 +138,7 @@ export default function Overview() {
               <p className="eyebrow">ORDER ACTIVITY</p>
               <h3>Recent monitored orders</h3>
             </div>
+
             <span className="live-indicator">
               <span className="status-dot" />
               AUTO REFRESH · 10 SEC
@@ -127,7 +146,9 @@ export default function Overview() {
           </div>
 
           {loading ? (
-            <p className="empty-state">Loading order records...</p>
+            <p className="empty-state">
+              Loading order records...
+            </p>
           ) : orders.length === 0 ? (
             <p className="empty-state">
               No orders found. Submit a test order through the backend API.
@@ -145,19 +166,35 @@ export default function Overview() {
                     <th>COMPLIANCE</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {orders.slice(0, 10).map((order) => (
                     <tr key={order.order_id}>
-                      <td className="order-id">{order.order_id}</td>
-                      <td>{order.client_name || order.client_id}</td>
+                      <td className="order-id">
+                        {order.order_id}
+                      </td>
+
+                      <td>
+                        {order.client_name || order.client_id}
+                      </td>
+
                       <td>
                         <strong>{order.order_type}</strong>{" "}
                         {order.quantity} {order.symbol}
                       </td>
+
                       <td>{order.origin}</td>
-                      <td>{order.dealer_name || order.dealer_id || "—"}</td>
+
                       <td>
-                        <StatusBadge status={order.compliance_result} />
+                        {order.dealer_name ||
+                          order.dealer_id ||
+                          "—"}
+                      </td>
+
+                      <td>
+                        <StatusBadge
+                          status={order.compliance_result}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -172,30 +209,41 @@ export default function Overview() {
           <h3>Order classification</h3>
 
           <div className="summary-row">
-            <span><ShieldCheck size={16} /> Compliant</span>
+            <span>
+              <ShieldCheck size={16} />
+              Compliant
+            </span>
             <strong>{stats?.compliant ?? 0}</strong>
           </div>
 
           <div className="summary-row">
-            <span><ShieldAlert size={16} /> Non-compliant</span>
+            <span>
+              <ShieldAlert size={16} />
+              Non-compliant
+            </span>
             <strong>{stats?.nonCompliant ?? 0}</strong>
           </div>
 
           <div className="summary-row">
-            <span><Clock3 size={16} /> Not applicable</span>
+            <span>
+              <Clock3 size={16} />
+              Not applicable
+            </span>
             <strong>{stats?.notApplicable ?? 0}</strong>
           </div>
 
           <p className="summary-note">
-            Not applicable means the dealer-authorisation check was skipped
-            because the order was placed directly by the client. It does not
-            mean the order has passed every compliance check.
+            Not applicable means the dealer-authorisation check was
+            skipped because the order was placed directly by the
+            client. It does not mean the order has passed every
+            compliance check.
           </p>
         </section>
       </div>
 
       <p className="demo-disclaimer">
-        Demonstration environment · Simulated orders and authorisation records
+        Demonstration environment · Simulated orders and
+        authorisation records
       </p>
     </div>
   );
