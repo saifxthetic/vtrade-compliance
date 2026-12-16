@@ -60,7 +60,7 @@ export default function Overview() {
   const cards = [
     {
       title: "Total Orders",
-      value: stats?.totalOrders ?? 0,
+      value: stats?.total ?? 0,
       subtitle: "Orders monitored",
       icon: Activity,
       accent: "gold",
